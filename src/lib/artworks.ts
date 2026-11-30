@@ -49,6 +49,44 @@ export const artworks: Artwork[] = [
     description: "Built around a single note of ultramarine.",
   },
   // 👈 تابلوهای خودت رو اینجا اضافه کن
+    {
+    slug: "paul-jarvis",
+    title: "Paul Jarvis",
+    category: "modern",
+    image: "https://picsum.photos/id/10/1200/1500",
+    width: 1200, height: 1500,
+    technique: "Mixed media on canvas",
+    year: 2025, price: 1400, featured: true,
+    description: "Built around a single note of ultramarine.",
+  },
+      {
+    slug: "jerry-adney",
+    title: "Jerry Adney",
+    category: "modern",
+    image: "https://picsum.photos/id/28/1200/1500",
+    width: 1200, height: 1500,
+    technique: "Mixed media on canvas",
+    year: 2025, price: 1400, featured: true,
+    description: "Built around a single note of ultramarine.",
+  },      {
+    slug: "alejandro-escamilla",
+    title: "Alejandro Escamilla",
+    category: "modern",
+    image: "https://picsum.photos/id/25/1200/1500",
+    width: 1200, height: 1500,
+    technique: "Mixed media on canvas",
+    year: 2025, price: 1400, featured: true,
+    description: "Built around a single note of ultramarine.",
+  },      {
+    slug: "austin-neill",
+    title: "Austin Neill",
+    category: "modern",
+    image: "https://picsum.photos/id/37/1200/1500",
+    width: 1200, height: 1500,
+    technique: "Mixed media on canvas",
+    year: 2025, price: 1400, featured: true,
+    description: "Built around a single note of ultramarine.",
+  },
 ];
 
 export const getFeatured = () => artworks.filter((a) => a.featured);

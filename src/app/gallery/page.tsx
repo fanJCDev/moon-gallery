@@ -1,7 +1,6 @@
 'use client';
 import { useState, use } from "react";
 import Link from "next/link";
-import ArtworkCard from "@/components/ArtworkCard";
 import { artworks, categories } from "@/lib/artworks";
 
 export default function GalleryPage({
@@ -15,75 +14,118 @@ export default function GalleryPage({
   const active = category ?? "all";
   const list = active === "all" ? artworks : artworks.filter((a) => a.category === active);
 
-  // ۲. استیت برای مدیریت اثر انتخاب شده جهت زوم (Modal)
-  const [selectedArtwork, setSelectedArtwork] = useState<typeof artworks[0] | null>(null);
+  // ۲. استیت برای مدیریت اثر انتخاب شده (تعویض کامل صفحه)
+  const [selectedArtwork, setSelectedArtwork] = useState<any | null>(null);
 
-  return (
-    <section className="relative mx-auto max-w-6xl px-4 py-16">
-      <h1 className="font-display text-3xl md:text-4xl">Gallery</h1>
-      <p className="mt-2 text-sm text-neutral-400">{list.length} works</p>
-
-      {/* بخش دکمه‌های دسته‌بندی */}
-      <div className="mt-8 flex flex-wrap gap-2">
-        {categories.map((c) => (
-          <Link
-            key={c.id}
-            href={c.id === "all" ? "/gallery" : `/gallery?category=${c.id}`}
-            className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
-              active === c.id
-                ? "border-amber-200 bg-amber-200 text-neutral-950"
-                : "border-neutral-700 text-neutral-300 hover:border-amber-200 hover:text-amber-200"
-            }`}
-          >
-            {c.label}
-          </Link>
-        ))}
-      </div>
-
-      {/* چیدمان ۴ تایی کنار هم با استایل مستقیم شما */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '16px', marginTop: '40px' }}>
-        {list.map((a) => (
-          <div 
-            key={a.slug} 
-            onClick={() => setSelectedArtwork(a)} // با کلیک روی هر کارت، اثر انتخاب می‌شود
-            className="cursor-pointer"
-          >
-            <ArtworkCard artwork={a} />
-          </div>
-        ))}
-      </div>
-
-      {/* ۳. لایه پاپ‌آپ (Modal) برای زوم کامل تصویر */}
-      {selectedArtwork && (
-        <div 
-          onClick={() => setSelectedArtwork(null)} // با کلیک روی فضای خالی یا عکس، زوم بسته شده و به لیست برمی‌گردد
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/95 p-4 cursor-zoom-out animate-fade-in"
+  // --- وضعیت اول: نمای اختصاصی تک‌عکس ---
+  if (selectedArtwork) {
+    return (
+      <section 
+        onClick={() => setSelectedArtwork(null)} 
+        className="mx-auto max-w-4xl px-4 py-16 flex flex-col items-center justify-center min-h-[80vh] cursor-zoom-out animate-fade-in"
+      >
+        <button 
+          onClick={() => setSelectedArtwork(null)}
+          className="mb-8 flex items-center gap-2 text-sm text-neutral-400 hover:text-amber-200 transition-colors border border-neutral-800 rounded-full px-5 py-2 bg-neutral-900"
         >
-          {/* دکمه ضربدر برای خروج */}
-          <button 
-            onClick={() => setSelectedArtwork(null)}
-            className="absolute top-6 right-6 text-zinc-400 hover:text-white text-3xl font-light"
-          >
-            ✕
-          </button>
+          ← بازگشت به لیست گالری
+        </button>
 
-          <div className="max-w-4xl w-full text-center" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-xl text-amber-200 mb-4 font-medium">
-              {selectedArtwork.title}
-            </h2>
-            <div className="relative max-h-[80vh] overflow-hidden rounded-lg border border-neutral-800 shadow-2xl">
-              <img
-                src={selectedArtwork.image || `/artwork/${selectedArtwork.slug}.jpg`}
-                alt={selectedArtwork.title}
-                style={{ maxWidth: '100%', maxHeight: '75vh', objectFit: 'contain', margin: '0 auto' }}
-              />
+        <div className="w-full text-center" onClick={(e) => e.stopPropagation()}>
+          <h2 className="text-2xl text-amber-200 mb-6 font-medium font-display">
+            {selectedArtwork.title}
+          </h2>
+          
+          <div 
+            onClick={() => setSelectedArtwork(null)} 
+            className="relative max-h-[70vh] overflow-hidden rounded-2xl border border-neutral-800 shadow-2xl bg-neutral-950 cursor-zoom-out hover:opacity-95 transition-opacity"
+          >
+            <img
+              src={selectedArtwork.image || `/artwork/${selectedArtwork.slug}.jpg`}
+              alt={selectedArtwork.title}
+              style={{ maxWidth: '100%', maxHeight: '65vh', objectFit: 'contain', margin: '0 auto' }}
+            />
+          </div>
+
+          <div className="mt-6 max-w-xl mx-auto">
+            <p className="text-xs text-neutral-500 uppercase tracking-widest">
+              دسته‌بندی: {selectedArtwork.category}
+            </p>
+            {selectedArtwork.description && (
+              <p className="mt-3 text-sm text-neutral-400 leading-relaxed">
+                {selectedArtwork.description}
+              </p>
+            )}
+
+            <div className="mt-4 border-t border-neutral-800/60 pt-4 text-xs text-neutral-400 space-y-1.5">
+              <p>سال خلق اثر: {selectedArtwork.year} — تکنیک: {selectedArtwork.technique}</p>
+              <p>ابعاد: {selectedArtwork.width} × {selectedArtwork.height} سانتی‌متر</p>
+              <p className="text-base text-amber-200 font-medium pt-1">قیمت: ${selectedArtwork.price?.toLocaleString()}</p>
             </div>
-            <p className="mt-4 text-xs text-zinc-500 uppercase tracking-widest">
-              {selectedArtwork.category} — برای بازگشت کلیک کنید
+
+            <p className="mt-6 text-xs text-amber-200/50 tracking-wider">
+              — برای بازگشت به لیست، کلیک کنید —
             </p>
           </div>
         </div>
-      )}
+      </section>
+    );
+  }
+
+  // --- وضعیت دوم: حالت پیش‌فرض گالری با دکمه‌های کپسولی ردیف شده ---
+  return (    
+    <section className="relative mx-auto max-w-6xl px-4 py-16">
+      <h1 className="font-display text-3xl md:text-4xl text-neutral-100">Gallery</h1>
+      <p className="mt-2 text-sm text-neutral-400">{list.length} works</p>
+
+      {/* ✅ بخش جدید: دکمه‌های فیلتر کپسولی کاملاً مرتب و از هم جدا شده */}
+      <div className="mt-8 flex flex-wrap gap-3 border-b border-neutral-800/50 pb-6">
+        {categories.map((c) => {
+          const isActive = active === c.id;
+          return (
+            <Link
+              key={c.id}
+              href={c.id === "all" ? "/gallery" : `/gallery?category=${c.id}`}
+              className={`rounded-full border px-5 py-2 text-xs md:text-sm font-medium transition-all duration-200 ${
+                isActive
+                  ? "border-amber-200 bg-amber-200 text-neutral-950 shadow-md shadow-amber-200/10 scale-105"
+                  : "border-neutral-800 bg-neutral-900/40 text-neutral-400 hover:border-neutral-700 hover:text-neutral-200"
+              }`}
+            >
+              {c.label}
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* چیدمان ۴ تایی گالری شما */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '24px', marginTop: '40px' }}>
+        {list.map((a) => (
+          <div 
+            key={a.slug} 
+            onClick={() => setSelectedArtwork(a)} 
+            className="cursor-pointer overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900/60 p-3 transition-all duration-300 hover:scale-[1.02] hover:border-neutral-700"
+            style={{ display: 'flex', flexDirection: 'column' }}
+          >
+            <div style={{ position: 'relative', width: '100%', overflow: 'hidden', borderRadius: '8px', backgroundColor: '#0a0a0a', height: '320px' }}>
+              <img
+                src={a.image || `/artwork/${a.slug}.jpg`}
+                alt={a.title}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            </div>
+            
+            <div className="mt-4 px-1">
+              <h3 className="text-sm font-medium text-neutral-200 truncate">
+                {a.title}
+              </h3>
+              <p className="text-xs text-neutral-500 uppercase mt-1 tracking-wider">
+                {a.category}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
