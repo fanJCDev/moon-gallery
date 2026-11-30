@@ -14,10 +14,10 @@ export default function GalleryPage({
   const active = category ?? "all";
   const list = active === "all" ? artworks : artworks.filter((a) => a.category === active);
 
-  // ۲. استیت برای مدیریت اثر انتخاب شده (تعویض کامل صفحه)
+  // ۲. استیت برای مدیریت اثر انتخاب شده (تعویض کامل صفحه به نمای تک‌عکس)
   const [selectedArtwork, setSelectedArtwork] = useState<any | null>(null);
 
-  // --- وضعیت اول: نمای اختصاصی تک‌عکس ---
+  // --- وضعیت اول: نمای اختصاصی تک‌عکس با کادر اصلی ---
   if (selectedArtwork) {
     return (
       <section 
@@ -72,13 +72,13 @@ export default function GalleryPage({
     );
   }
 
-  // --- وضعیت دوم: حالت پیش‌فرض گالری با دکمه‌های کپسولی ردیف شده ---
+  // --- وضعیت دوم: حالت پیش‌فرض گالری ۴ ستونی با کادر مستطیلی افقی طبیعی شما ---
   return (    
     <section className="relative mx-auto max-w-6xl px-4 py-16">
       <h1 className="font-display text-3xl md:text-4xl text-neutral-100">Gallery</h1>
       <p className="mt-2 text-sm text-neutral-400">{list.length} works</p>
 
-      {/* ✅ بخش جدید: دکمه‌های فیلتر کپسولی کاملاً مرتب و از هم جدا شده */}
+      {/* بخش دکمه‌های فیلتر کپسولی کاملاً مرتب و تفکیک شده */}
       <div className="mt-8 flex flex-wrap gap-3 border-b border-neutral-800/50 pb-6">
         {categories.map((c) => {
           const isActive = active === c.id;
@@ -98,16 +98,17 @@ export default function GalleryPage({
         })}
       </div>
 
-      {/* چیدمان ۴ تایی گالری شما */}
+      {/* 🖼️ چیدمان ۴ ستونی افقی دقیقاً مشابه عکس مد نظر شما بدون تغییر کادر طبیعی عکس */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '24px', marginTop: '40px' }}>
         {list.map((a) => (
           <div 
             key={a.slug} 
             onClick={() => setSelectedArtwork(a)} 
-            className="cursor-pointer overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900/60 p-3 transition-all duration-300 hover:scale-[1.02] hover:border-neutral-700"
+            className="cursor-pointer overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900/40 p-3 transition-all duration-300 hover:scale-[1.02] hover:border-neutral-700"
             style={{ display: 'flex', flexDirection: 'column' }}
           >
-            <div style={{ position: 'relative', width: '100%', overflow: 'hidden', borderRadius: '8px', backgroundColor: '#0a0a0a', height: '320px' }}>
+            {/* کادر تصویر مستطیلی افقی با ابعاد طبیعی و گرد شده */}
+            <div style={{ position: 'relative', width: '100%', overflow: 'hidden', borderRadius: '12px', backgroundColor: '#0a0a0a', height: '180px' }}>
               <img
                 src={a.image || `/artwork/${a.slug}.jpg`}
                 alt={a.title}
@@ -115,8 +116,9 @@ export default function GalleryPage({
               />
             </div>
             
+            {/* عنوان اثر و دسته‌بندی در زیر آن دقیقاً مثل رندر دوم شما */}
             <div className="mt-4 px-1">
-              <h3 className="text-sm font-medium text-neutral-200 truncate">
+              <h3 className="text-sm font-medium text-neutral-100 truncate">
                 {a.title}
               </h3>
               <p className="text-xs text-neutral-500 uppercase mt-1 tracking-wider">
