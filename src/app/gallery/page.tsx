@@ -2,20 +2,19 @@
 import { useState, use } from "react";
 import Link from "next/link";
 import { artworks, categories } from "@/lib/artworks";
+import type { Artwork } from "@/types/artwork";
 
-export default function GalleryPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string }>;
-}) {
+export default function GalleryPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
+
   // ۱. باز کردن پارامترهای فیلتر دسته‌بندی
+  //const { category } = searchParams;
   const resolvedParams = use(searchParams);
-  const category = resolvedParams.category;
+  const category = resolvedParams?.category;
   const active = category ?? "all";
   const list = active === "all" ? artworks : artworks.filter((a) => a.category === active);
 
   // ۲. استیت برای مدیریت اثر انتخاب شده (تعویض کامل صفحه به نمای تک‌عکس)
-  const [selectedArtwork, setSelectedArtwork] = useState<any | null>(null);
+  const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
 
   // --- وضعیت اول: نمای اختصاصی تک‌عکس با کادر اصلی ---
   if (selectedArtwork) {
